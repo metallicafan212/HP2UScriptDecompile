@@ -70,7 +70,11 @@ var 	localized string 	ControllerVibrationText;
 
 // DivingDeep39: Keyboard Look checkbox
 var 	HGameCheckbox 		KeyboardLookCheck;
-var 	localized string 	KeyboardLookText;
+var 	localized string 	KeyboardLookText, KeyboardLookToolText;
+
+// DivingDeep39: Skip Spell Lessons checkbox
+var 	HGameCheckbox 		SkipLessonsCheck;
+var 	localized string 	SkipLessonsText, SkipLessonsToolText;
 
 // Omega: Mouse Sensitivity:
 var 	HGameHSlider 		SensitivitySlider;
@@ -249,6 +253,11 @@ function LocalizeStrings()
 	
 	// DivingDeep39: Keyboard Look:
 	KeyboardLookText = Localize("all", "M212MenuKeyboardLook", "M212Menu");
+	KeyboardLookToolText = Localize("all", "M212MenuKeyboardLookToolTip", "M212Menu");
+	
+	// DivingDeep39: Skip Spell Lessons
+	SkipLessonsText = Localize("all", "M212MenuSkipLessons", "M212Menu");
+	SkipLessonsToolText = Localize("all", "M212MenuSkipLessonsToolTip", "M212Menu");
 }
 
 // Omega: Has one hard-coded check for TogglePauseMenu
@@ -504,8 +513,17 @@ function Created()
 	AutoDrinkPotionCheck.SetText(AutoDrinkPotionText);
 	AutoDrinkPotionCheck.SetFont(0);
 	AutoDrinkPotionCheck.TextColor = LabelTextColor;
-	ctlY += 25;
+	ctlY += 24;	// DivingDeep39: was 25, used to be the last checkbox
 	Log("get ini:HGame.Harry bAutoQuaff -> " $ string(AutoDrinkPotionCheck.bChecked));
+		
+	// DivingDeep39:
+	SkipLessonsCheck = HPMenuOptionCheckBox(CreateAlignedControl(class'HPMenuOptionCheckBox', ctlX, ctlY, 160.0, 1.0,,AT_Center));
+	SkipLessonsCheck.bChecked = harry(GetPlayerOwner()).bSkipLessons;
+	SkipLessonsCheck.SetText(SkipLessonsText);
+	SkipLessonsCheck.SetFont(0);
+	SkipLessonsCheck.TextColor = LabelTextColor;
+	ctlY += 25;
+	Log("SkipLessonsCheck -> " $ string(SkipLessonsCheck.bChecked));
 
 	DifficultyLabel = HGameLabelControl(CreateAlignedControl(class'HGameLabelControl', labelX, ctlY + textOffsetY, ctlW, 1.0,,AT_Center));
 	DifficultyLabel.SetText(DifficultyText);
@@ -873,6 +891,14 @@ function AutoDrinkPotionChanged()
 	harry(GetPlayerOwner()).bAutoQuaff = AutoDrinkPotionCheck.bChecked;
 	GetPlayerOwner().ConsoleCommand("set ini:HGame.Harry bAutoQuaff " $ AutoDrinkPotionCheck.bChecked);
 	Log("bAutoQuaff changed to " $ string(AutoDrinkPotionCheck.bChecked));
+}
+
+// DivingDeep39: Skip Spell Lessons
+function SkipLessonsChanged()
+{
+	harry(GetPlayerOwner()).bSkipLessons = SkipLessonsCheck.bChecked;
+	GetPlayerOwner().ConsoleCommand("set ini:HGame.Harry bSkipLessons " $ SkipLessonsCheck.bChecked);
+	Log("bSkipLessons changed to " $ string(SkipLessonsCheck.bChecked));
 }
 
 function MoveWhileCastingChanged()
@@ -1313,6 +1339,11 @@ function Notify (UWindowDialogControl C, byte E)
 				case AutoDrinkPotionCheck:
 					AutoDrinkPotionChanged();
 					break;
+					
+				// DivingDeep39: Skip Spell Lessons
+				case SkipLessonsCheck:
+					SkipLessonsChanged();
+					break;
       
 				case MoveWhileCastingCheck:
 					MoveWhileCastingChanged();
@@ -1388,6 +1419,16 @@ function Notify (UWindowDialogControl C, byte E)
 					SetRollover(BindPageButtonController,TexBindPageControllerRO,Sound'GUI_Esc_Rollover4',True);
 					//SetRollover(BindPageButtonController,TexBindPageControllerNorm,Sound'GUI_Esc_Rollover4',False);
 					break;
+				
+				// DivingDeep39: Keyboard Look ToolTip
+				Case KeyboardLookCheck:
+					ToolTip(KeyboardLookToolText);
+					break;
+				
+				// DivingDeep39: Skip Spell Lessons ToolTip
+				Case SkipLessonsCheck:
+					ToolTip(SkipLessonsToolText);
+					break;
 			}
 			break;
 
@@ -1400,6 +1441,12 @@ function Notify (UWindowDialogControl C, byte E)
 
 				Case(BindPageButtonController):
 					ClearRollover();
+					break;
+				
+				// DivingDeep39: Remove tooltips
+				Case KeyboardLookCheck:
+				Case SkipLessonsCheck:
+					ToolTip("");
 					break;
 			}
 			break;

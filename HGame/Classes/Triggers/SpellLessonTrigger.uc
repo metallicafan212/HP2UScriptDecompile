@@ -93,8 +93,25 @@ var float fTotalTime;
 var Vector vectLastWandLoc;
 
 
+// DivingDeep39: cache Harry
+event PostBeginPlay()
+{
+	Super.PostBeginPlay();
+	PlayerHarry = harry(Level.PlayerHarryActor);
+}
+
 event Activate (Actor Other, Pawn EventInstigator)
 {
+  if ( PlayerHarry.bSkipLessons )	// DivingDeep39: Skip lesson if bool is True
+  {
+	//sgHousePts = PlayerHarry.managerStatus.GetStatusGroup(Class'StatusGroupHousePoints');
+    //siGryffPts = sgHousePts.GetStatusItem(Class'StatusItemGryffindorPts');
+	//siGryffPts.IncrementCount(30);
+	EndCutSequence();
+	EndLesson();
+	return;
+  }
+  
   InitDialogStrings();
   FindLessonActors();
   InitHitPointRotation();
@@ -290,12 +307,15 @@ function InitDialogStrings()
 
 function FindLessonActors()
 {
-  foreach AllActors(Class'harry',PlayerHarry)
+  if ( PlayerHarry == None )	// DivingDeep39
   {
-    if ( PlayerHarry.bIsPlayer && (PlayerHarry != self) )
+    foreach AllActors(Class'harry',PlayerHarry)
     {
-      // goto JL0033;
-	  break;
+      if ( PlayerHarry.bIsPlayer && (PlayerHarry != self) )
+      {
+        // goto JL0033;
+	    break;
+      }
     }
   }
   Cam = PlayerHarry.Cam;

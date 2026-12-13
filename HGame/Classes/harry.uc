@@ -309,9 +309,10 @@ var int iMinHealthAfterDeath;
 // DivingDeep39: Used for ObjectiveId's localization and section
 var travel string strObjectiveIntFile;
 var travel string strObjectiveSection;
-
 // Omega: Cached gamestate number to avoid having to convert a string all the time
 var int iGameState;
+//DivingDeep39: New user bool for disabling spell learning minigames
+var globalconfig bool bSkipLessons;
 
 event PreBeginPlay()
 {
